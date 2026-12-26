@@ -242,7 +242,7 @@ tbody tr:hover { background: #f9fbfe; }
 ========================================================= -->
 <script>
 // URL de tu implementación de Google Apps Script
-const API_URL = "https://script.google.com/macros/s/AKfycbxJVHJvEVhlb4uJ0uumcDeKZ6KpQG2iaNRnBmQ7zOZFVXxXO9DMMGu-rJ9koOJRkna9/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbxyI-3k0JAlR0a8Hj1BAbvjBkRFvfac9O8NiX-XWoQEoYYj3QrVQnA4qO86oilMht7w/exec";
 
 let datosOriginales = [];
 let datosFiltrados = [];
