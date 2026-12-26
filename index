@@ -1,3945 +1,648 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gestión y Consulta de Trámites</title>
 
 <!-- =========================================================
      LIBRERÍAS
 ========================================================= -->
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 
-
 <!-- =========================================================
-     ESTILOS
+     ESTILOS (Se mantienen idénticos al original)
 ========================================================= -->
-
 <style>
-
 :root {
-
-    --azul: #173f73;
-    --azul-2: #245b9b;
-    --azul-claro: #eaf2fb;
-    --azul-hover: #12345f;
-
-    --verde: #198754;
-    --verde-claro: #e8f7ef;
-
-    --amarillo: #f59e0b;
-    --amarillo-claro: #fff7df;
-
-    --rojo: #dc3545;
-    --rojo-claro: #fdebec;
-
-    --gris-900: #1f2937;
-    --gris-700: #374151;
-    --gris-600: #4b5563;
-    --gris-500: #6b7280;
-    --gris-400: #9ca3af;
-    --gris-300: #d1d5db;
-    --gris-200: #e5e7eb;
-    --gris-100: #f3f4f6;
-    --gris-50: #f8fafc;
-
-    --blanco: #ffffff;
-
-    --sombra:
-        0 8px 25px rgba(15, 23, 42, .08);
-
-    --sombra-hover:
-        0 12px 30px rgba(15, 23, 42, .13);
-
-    --radio: 12px;
-}
-
-
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-
-html {
-    scroll-behavior: smooth;
-}
-
-
-body {
-
-    font-family:
-        "Segoe UI",
-        Arial,
-        Helvetica,
-        sans-serif;
-
-    background: #f4f7fb;
-
-    color: var(--gris-900);
-
-    min-height: 100vh;
-}
-
-
-.app {
-    min-height: 100vh;
-}
-
-
-/* =========================================================
-   ENCABEZADO
-========================================================= */
-
-.topbar {
-
-    background:
-        linear-gradient(
-            135deg,
-            var(--azul) 0%,
-            var(--azul-2) 100%
-        );
-
-    color: white;
-
-    padding: 18px 28px;
-
-    box-shadow:
-        0 4px 15px rgba(0,0,0,.12);
-}
-
-
-.topbar-inner {
-
-    max-width: 1500px;
-
-    margin: auto;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: space-between;
-
-    gap: 20px;
-}
-
-
-.brand {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 15px;
-}
-
-
-.brand-icon {
-
-    width: 52px;
-    height: 52px;
-
-    border-radius: 12px;
-
-    background:
-        rgba(255,255,255,.15);
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    font-size: 28px;
-
-    border:
-        1px solid rgba(255,255,255,.18);
-}
-
-
-.brand-text h1 {
-
-    font-size: 22px;
-
-    font-weight: 700;
-
-    margin-bottom: 3px;
-}
-
-
-.brand-text p {
-
-    font-size: 13px;
-
-    opacity: .82;
-}
-
-
-.topbar-status {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 8px;
-
-    background:
-        rgba(255,255,255,.1);
-
-    padding: 9px 14px;
-
-    border-radius: 30px;
-
-    font-size: 13px;
-}
-
-
-.status-dot {
-
-    width: 9px;
-    height: 9px;
-
-    background: #42d392;
-
-    border-radius: 50%;
-
-    box-shadow:
-        0 0 0 4px rgba(66,211,146,.15);
-}
-
-
-/* =========================================================
-   CONTENIDO
-========================================================= */
-
-.main {
-
-    max-width: 1500px;
-
-    margin: 0 auto;
-
-    padding: 25px;
-}
-
-
-.page-title {
-    margin-bottom: 22px;
-}
-
-
-.page-title h2 {
-
-    font-size: 25px;
-
-    color: var(--gris-900);
-
-    margin-bottom: 5px;
-}
-
-
-.page-title p {
-
-    color: var(--gris-500);
-
-    font-size: 14px;
-}
-
-
-/* =========================================================
-   ESTADÍSTICAS
-========================================================= */
-
-.stats {
-
-    display: grid;
-
-    grid-template-columns:
-        repeat(4, minmax(0, 1fr));
-
-    gap: 16px;
-
-    margin-bottom: 22px;
-}
-
-
-.stat-card {
-
-    background: white;
-
-    border:
-        1px solid var(--gris-200);
-
-    border-radius:
-        var(--radio);
-
-    padding: 18px;
-
-    box-shadow:
-        var(--sombra);
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 15px;
-
-    transition: .2s;
-}
-
-
-.stat-card:hover {
-
-    transform:
-        translateY(-2px);
-
-    box-shadow:
-        var(--sombra-hover);
-}
-
-
-.stat-icon {
-
-    width: 48px;
-    height: 48px;
-
-    border-radius: 10px;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    font-size: 22px;
-}
-
-
-.stat-total .stat-icon {
-
-    background:
-        var(--azul-claro);
-
-    color:
-        var(--azul);
-}
-
-
-.stat-ok .stat-icon {
-
-    background:
-        var(--verde-claro);
-
-    color:
-        var(--verde);
-}
-
-
-.stat-pending .stat-icon {
-
-    background:
-        var(--amarillo-claro);
-
-    color:
-        var(--amarillo);
-}
-
-
-.stat-other .stat-icon {
-
-    background:
-        var(--rojo-claro);
-
-    color:
-        var(--rojo);
-}
-
-
-.stat-label {
-
-    color:
-        var(--gris-500);
-
-    font-size: 12px;
-
-    margin-bottom: 4px;
-
-    text-transform: uppercase;
-
-    font-weight: 600;
-
-    letter-spacing: .3px;
-}
-
-
-.stat-number {
-
-    font-size: 25px;
-
-    font-weight: 700;
-
-    color:
-        var(--gris-900);
-}
-
-
-/* =========================================================
-   PANELES
-========================================================= */
-
-.panel {
-
-    background: white;
-
-    border:
-        1px solid var(--gris-200);
-
-    border-radius:
-        var(--radio);
-
-    box-shadow:
-        var(--sombra);
-
-    margin-bottom: 22px;
-}
-
-
-.panel-header {
-
-    padding: 17px 20px;
-
-    border-bottom:
-        1px solid var(--gris-200);
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: space-between;
-
-    gap: 10px;
-}
-
-
-.panel-title {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 10px;
-
-    font-size: 16px;
-
-    font-weight: 700;
-}
-
-
-.panel-title-icon {
-
-    width: 32px;
-    height: 32px;
-
-    border-radius: 8px;
-
-    background:
-        var(--azul-claro);
-
-    color:
-        var(--azul);
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-}
-
-
-.panel-body {
-    padding: 20px;
-}
-
-
-/* =========================================================
-   FILTROS
-========================================================= */
-
-.filters-grid {
-
-    display: grid;
-
-    grid-template-columns:
-        repeat(5, minmax(150px, 1fr));
-
-    gap: 15px;
-}
-
-
-.field {
-
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 7px;
-}
-
-
-.field label {
-
-    font-size: 12px;
-
-    color:
-        var(--gris-600);
-
-    font-weight: 600;
-}
-
-
-.field input {
-
-    width: 100%;
-
-    height: 42px;
-
-    border:
-        1px solid var(--gris-300);
-
-    border-radius: 8px;
-
-    padding:
-        0 12px;
-
-    font-size: 13px;
-
-    color:
-        var(--gris-900);
-
-    outline: none;
-
-    background: white;
-
-    transition: .2s;
-}
-
-
-.field input:focus {
-
-    border-color:
-        var(--azul-2);
-
-    box-shadow:
-        0 0 0 3px
-        rgba(36,91,155,.10);
-}
-
-
-.filter-actions {
-
-    display: flex;
-
-    justify-content: flex-end;
-
-    gap: 10px;
-
-    margin-top: 18px;
-
-    padding-top: 17px;
-
-    border-top:
-        1px solid var(--gris-200);
-}
-
-
-/* =========================================================
-   BOTONES
-========================================================= */
-
-.btn {
-
-    border: none;
-
-    height: 40px;
-
-    padding:
-        0 16px;
-
-    border-radius: 8px;
-
-    font-size: 13px;
-
-    font-weight: 600;
-
-    cursor: pointer;
-
-    display: inline-flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    gap: 7px;
-
-    transition: .2s;
-}
-
-
-.btn:hover {
-
-    transform:
-        translateY(-1px);
-}
-
-
-.btn:disabled {
-
-    opacity: .6;
-
-    cursor:
-        not-allowed;
-
-    transform: none;
-}
-
-
-.btn-primary {
-
-    background:
-        var(--azul);
-
-    color: white;
-}
-
-
-.btn-primary:hover {
-
-    background:
-        var(--azul-hover);
-}
-
-
-.btn-secondary {
-
-    background:
-        var(--gris-100);
-
-    color:
-        var(--gris-700);
-
-    border:
-        1px solid var(--gris-200);
-}
-
-
-.btn-secondary:hover {
-
-    background:
-        var(--gris-200);
-}
-
-
-.btn-success {
-
-    background:
-        var(--verde);
-
-    color: white;
-}
-
-
-.btn-success:hover {
-
-    background:
-        #157347;
-}
-
-
-.btn-danger {
-
-    background:
-        var(--rojo);
-
-    color: white;
-}
-
-
-.btn-danger:hover {
-
-    background:
-        #bb2d3b;
-}
-
-
-.btn-small {
-
-    height: 34px;
-
-    padding:
-        0 11px;
-
-    font-size: 12px;
-}
-
-
-/* =========================================================
-   TABLA
-========================================================= */
-
-.table-panel {
-    overflow: hidden;
-}
-
-
-.table-toolbar {
-
-    padding:
-        18px 20px;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: space-between;
-
-    gap: 15px;
-
-    border-bottom:
-        1px solid var(--gris-200);
-}
-
-
-.table-title h3 {
-
-    font-size: 17px;
-
-    margin-bottom: 3px;
-}
-
-
-.table-title p {
-
-    font-size: 12px;
-
-    color:
-        var(--gris-500);
-}
-
-
-.table-actions {
-
-    display: flex;
-
-    gap: 8px;
-
-    flex-wrap: wrap;
-}
-
-
-.table-wrapper {
-
-    width: 100%;
-
-    overflow-x: auto;
-}
-
-
-table {
-
-    width: 100%;
-
-    min-width: 900px;
-
-    border-collapse:
-        collapse;
-}
-
-
-thead {
-    background:
-        #f7f9fc;
-}
-
-
-th {
-
-    padding:
-        13px 14px;
-
-    text-align:
-        left;
-
-    color:
-        var(--gris-600);
-
-    font-size: 11px;
-
-    font-weight: 700;
-
-    text-transform:
-        uppercase;
-
-    letter-spacing: .4px;
-
-    border-bottom:
-        1px solid var(--gris-200);
-
-    white-space:
-        nowrap;
-}
-
-
-td {
-
-    padding:
-        12px 14px;
-
-    border-bottom:
-        1px solid var(--gris-100);
-
-    font-size: 13px;
-
-    vertical-align:
-        middle;
-}
-
-
-tbody tr {
-    transition: .15s;
-}
-
-
-tbody tr:hover {
-
-    background:
-        #f9fbfe;
-}
-
-
-.placa {
-
-    font-weight:
-        700;
-
-    color:
-        var(--azul);
-
-    letter-spacing:
-        .5px;
-}
-
-
-.descripcion {
-
-    max-width:
-        300px;
-
-    line-height:
-        1.4;
-}
-
-
-.fecha {
-
-    white-space:
-        nowrap;
-
-    color:
-        var(--gris-600);
-}
-
-
-/* =========================================================
-   ESTADOS
-========================================================= */
-
-.estado {
-
-    display:
-        inline-flex;
-
-    align-items:
-        center;
-
-    gap:
-        5px;
-
-    padding:
-        5px 9px;
-
-    border-radius:
-        20px;
-
-    font-size:
-        10px;
-
-    font-weight:
-        700;
-
-    text-transform:
-        uppercase;
-
-    white-space:
-        nowrap;
-}
-
-
-.estado::before {
-
-    content:
-        "";
-
-    width:
-        6px;
-
-    height:
-        6px;
-
-    border-radius:
-        50%;
-}
-
-
-.estado-tramitado {
-
-    background:
-        var(--verde-claro);
-
-    color:
-        #117a4c;
-}
-
-
-.estado-tramitado::before {
-
-    background:
-        var(--verde);
-}
-
-
-.estado-pendiente {
-
-    background:
-        var(--rojo-claro);
-
-    color:
-        #b02a37;
-}
-
-
-.estado-pendiente::before {
-
-    background:
-        var(--rojo);
-}
-
-
-.estado-otro {
-
-    background:
-        var(--azul-claro);
-
-    color:
-        var(--azul);
-}
-
-
-.estado-otro::before {
-
-    background:
-        var(--azul-2);
-}
-
-
-/* =========================================================
-   OBSERVACIONES
-========================================================= */
-
-.observacion-cell {
-
-    min-width:
-        260px;
-}
-
-
-.observacion-input {
-
-    width:
-        100%;
-
-    min-height:
-        60px;
-
-    resize:
-        vertical;
-
-    border:
-        1px solid var(--gris-300);
-
-    border-radius:
-        7px;
-
-    padding:
-        8px 10px;
-
-    font-family:
-        inherit;
-
-    font-size:
-        12px;
-
-    outline:
-        none;
-
-    transition:
-        .2s;
-}
-
-
-.observacion-input:focus {
-
-    border-color:
-        var(--azul-2);
-
-    box-shadow:
-        0 0 0 3px
-        rgba(36,91,155,.08);
-}
-
-
-.action-cell {
-
-    text-align:
-        center;
-
-    white-space:
-        nowrap;
-}
-
-
-/* =========================================================
-   CARGANDO
-========================================================= */
-
-.loading {
-
-    padding:
-        55px 20px;
-
-    text-align:
-        center;
-
-    color:
-        var(--gris-500);
-}
-
-
-.spinner {
-
-    width:
-        30px;
-
-    height:
-        30px;
-
-    border:
-        3px solid
-        var(--gris-200);
-
-    border-top-color:
-        var(--azul);
-
-    border-radius:
-        50%;
-
-    animation:
-        spin .8s linear infinite;
-
-    margin:
-        0 auto 12px;
-}
-
-
-@keyframes spin {
-
-    to {
-        transform:
-            rotate(360deg);
-    }
-
-}
-
-
-/* =========================================================
-   VACÍO
-========================================================= */
-
-.empty {
-
-    padding:
-        55px 20px;
-
-    text-align:
-        center;
-
-    color:
-        var(--gris-500);
-}
-
-
-.empty-icon {
-
-    font-size:
-        38px;
-
-    margin-bottom:
-        10px;
-}
-
-
-/* =========================================================
-   ERROR
-========================================================= */
-
-.error-box {
-
-    margin:
-        20px;
-
-    padding:
-        18px;
-
-    border-radius:
-        8px;
-
-    background:
-        var(--rojo-claro);
-
-    color:
-        #b02a37;
-
-    font-size:
-        13px;
-
-    line-height:
-        1.5;
-}
-
-
-.error-box strong {
-
-    display:
-        block;
-
-    margin-bottom:
-        5px;
-}
-
-
-/* =========================================================
-   NOTIFICACIONES
-========================================================= */
-
-.notifications {
-
-    position:
-        fixed;
-
-    top:
-        20px;
-
-    right:
-        20px;
-
-    z-index:
-        9999;
-
-    display:
-        flex;
-
-    flex-direction:
-        column;
-
-    gap:
-        10px;
-}
-
-
-.notification {
-
-    min-width:
-        300px;
-
-    max-width:
-        420px;
-
-    background:
-        white;
-
-    border-radius:
-        10px;
-
-    padding:
-        14px 16px;
-
-    box-shadow:
-        0 12px 30px rgba(0,0,0,.15);
-
-    border-left:
-        4px solid
-        var(--verde);
-
-    display:
-        flex;
-
-    align-items:
-        flex-start;
-
-    gap:
-        10px;
-
-    animation:
-        notificationIn .25s ease;
-}
-
-
-.notification.error {
-
-    border-left-color:
-        var(--rojo);
-}
-
-
-.notification-icon {
-
-    font-size:
-        18px;
-}
-
-
-.notification-content {
-
-    flex:
-        1;
-}
-
-
-.notification-title {
-
-    font-size:
-        13px;
-
-    font-weight:
-        700;
-
-    margin-bottom:
-        3px;
-}
-
-
-.notification-message {
-
-    font-size:
-        12px;
-
-    color:
-        var(--gris-500);
-}
-
-
-@keyframes notificationIn {
-
-    from {
-
-        transform:
-            translateX(30px);
-
-        opacity:
-            0;
-    }
-
-    to {
-
-        transform:
-            translateX(0);
-
-        opacity:
-            1;
-    }
-
-}
-
-
-/* =========================================================
-   FOOTER
-========================================================= */
-
-.footer {
-
-    text-align:
-        center;
-
-    padding:
-        22px;
-
-    color:
-        var(--gris-500);
-
-    font-size:
-        12px;
-}
-
-
-/* =========================================================
-   RESPONSIVE
-========================================================= */
-
-@media (max-width: 1100px) {
-
-    .stats {
-
-        grid-template-columns:
-            repeat(2, 1fr);
-    }
-
-    .filters-grid {
-
-        grid-template-columns:
-            repeat(3, 1fr);
-    }
-
-}
-
-
-@media (max-width: 768px) {
-
-    .topbar {
-
-        padding:
-            15px;
-    }
-
-    .topbar-inner {
-
-        align-items:
-            flex-start;
-    }
-
-    .topbar-status {
-
-        display:
-            none;
-    }
-
-    .brand-text h1 {
-
-        font-size:
-            17px;
-    }
-
-    .brand-text p {
-
-        font-size:
-            11px;
-    }
-
-    .main {
-
-        padding:
-            15px;
-    }
-
-    .page-title h2 {
-
-        font-size:
-            21px;
-    }
-
-    .stats {
-
-        grid-template-columns:
-            repeat(2, 1fr);
-
-        gap:
-            10px;
-    }
-
-    .stat-card {
-
-        padding:
-            14px;
-    }
-
-    .stat-icon {
-
-        width:
-            40px;
-
-        height:
-            40px;
-
-        font-size:
-            18px;
-    }
-
-    .stat-number {
-
-        font-size:
-            21px;
-    }
-
-    .filters-grid {
-
-        grid-template-columns:
-            1fr;
-    }
-
-    .filter-actions {
-
-        flex-direction:
-            column;
-    }
-
-    .filter-actions .btn {
-
-        width:
-            100%;
-    }
-
-    .table-toolbar {
-
-        align-items:
-            flex-start;
-
-        flex-direction:
-            column;
-    }
-
-    .table-actions {
-
-        width:
-            100%;
-    }
-
-    .table-actions .btn {
-
-        flex:
-            1;
-    }
-
-}
-
-
-@media (max-width: 480px) {
-
-    .stats {
-
-        grid-template-columns:
-            1fr;
-    }
-
-    .brand-icon {
-
-        width:
-            44px;
-
-        height:
-            44px;
-
-        font-size:
-            22px;
-    }
-
-    .panel-body {
-
-        padding:
-            15px;
-    }
-
-    .panel-header {
-
-        padding:
-            14px 15px;
-    }
-
-}
-
+    --azul: #173f73; --azul-2: #245b9b; --azul-claro: #eaf2fb; --azul-hover: #12345f;
+    --verde: #198754; --verde-claro: #e8f7ef; --amarillo: #f59e0b; --amarillo-claro: #fff7df;
+    --rojo: #dc3545; --rojo-claro: #fdebec;
+    --gris-900: #1f2937; --gris-700: #374151; --gris-600: #4b5563; --gris-500: #6b7280;
+    --gris-400: #9ca3af; --gris-300: #d1d5db; --gris-200: #e5e7eb; --gris-100: #f3f4f6; --gris-50: #f8fafc;
+    --blanco: #ffffff; --sombra: 0 8px 25px rgba(15, 23, 42, .08);
+    --sombra-hover: 0 12px 30px rgba(15, 23, 42, .13); --radio: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; background: #f4f7fb; color: var(--gris-900); min-height: 100vh; }
+.app { min-height: 100vh; }
+.topbar { background: linear-gradient(135deg, var(--azul) 0%, var(--azul-2) 100%); color: white; padding: 18px 28px; box-shadow: 0 4px 15px rgba(0,0,0,.12); }
+.topbar-inner { max-width: 1500px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.brand { display: flex; align-items: center; gap: 15px; }
+.brand-icon { width: 52px; height: 52px; border-radius: 12px; background: rgba(255,255,255,.15); display: flex; align-items: center; justify-content: center; font-size: 28px; border: 1px solid rgba(255,255,255,.18); }
+.brand-text h1 { font-size: 22px; font-weight: 700; margin-bottom: 3px; }
+.brand-text p { font-size: 13px; opacity: .82; }
+.topbar-status { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.1); padding: 9px 14px; border-radius: 30px; font-size: 13px; }
+.status-dot { width: 9px; height: 9px; background: #42d392; border-radius: 50%; box-shadow: 0 0 0 4px rgba(66,211,146,.15); }
+.main { max-width: 1500px; margin: 0 auto; padding: 25px; }
+.page-title { margin-bottom: 22px; }
+.page-title h2 { font-size: 25px; color: var(--gris-900); margin-bottom: 5px; }
+.page-title p { color: var(--gris-500); font-size: 14px; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+.stat-card { background: white; border: 1px solid var(--gris-200); border-radius: var(--radio); padding: 18px; box-shadow: var(--sombra); display: flex; align-items: center; gap: 15px; transition: .2s; }
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--sombra-hover); }
+.stat-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.stat-total .stat-icon { background: var(--azul-claro); color: var(--azul); }
+.stat-ok .stat-icon { background: var(--verde-claro); color: var(--verde); }
+.stat-pending .stat-icon { background: var(--amarillo-claro); color: var(--amarillo); }
+.stat-other .stat-icon { background: var(--rojo-claro); color: var(--rojo); }
+.stat-label { color: var(--gris-500); font-size: 12px; margin-bottom: 4px; text-transform: uppercase; font-weight: 600; letter-spacing: .3px; }
+.stat-number { font-size: 25px; font-weight: 700; color: var(--gris-900); }
+.panel { background: white; border: 1px solid var(--gris-200); border-radius: var(--radio); box-shadow: var(--sombra); margin-bottom: 22px; }
+.panel-header { padding: 17px 20px; border-bottom: 1px solid var(--gris-200); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.panel-title { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
+.panel-title-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--azul-claro); color: var(--azul); display: flex; align-items: center; justify-content: center; }
+.panel-body { padding: 20px; }
+.filters-grid { display: grid; grid-template-columns: repeat(5, minmax(150px, 1fr)); gap: 15px; }
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field label { font-size: 12px; color: var(--gris-600); font-weight: 600; }
+.field input { width: 100%; height: 42px; border: 1px solid var(--gris-300); border-radius: 8px; padding: 0 12px; font-size: 13px; color: var(--gris-900); outline: none; background: white; transition: .2s; }
+.field input:focus { border-color: var(--azul-2); box-shadow: 0 0 0 3px rgba(36,91,155,.10); }
+.filter-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; padding-top: 17px; border-top: 1px solid var(--gris-200); }
+.btn { border: none; height: 40px; padding: 0 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: .2s; }
+.btn:hover { transform: translateY(-1px); }
+.btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+.btn-primary { background: var(--azul); color: white; }
+.btn-primary:hover { background: var(--azul-hover); }
+.btn-secondary { background: var(--gris-100); color: var(--gris-700); border: 1px solid var(--gris-200); }
+.btn-secondary:hover { background: var(--gris-200); }
+.btn-success { background: var(--verde); color: white; }
+.btn-success:hover { background: #157347; }
+.btn-danger { background: var(--rojo); color: white; }
+.btn-danger:hover { background: #bb2d3b; }
+.btn-small { height: 34px; padding: 0 11px; font-size: 12px; }
+.table-panel { overflow: hidden; }
+.table-toolbar { padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 15px; border-bottom: 1px solid var(--gris-200); }
+.table-title h3 { font-size: 17px; margin-bottom: 3px; }
+.table-title p { font-size: 12px; color: var(--gris-500); }
+.table-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.table-wrapper { width: 100%; overflow-x: auto; }
+table { width: 100%; min-width: 900px; border-collapse: collapse; }
+thead { background: #f7f9fc; }
+th { padding: 13px 14px; text-align: left; color: var(--gris-600); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; border-bottom: 1px solid var(--gris-200); white-space: nowrap; }
+td { padding: 12px 14px; border-bottom: 1px solid var(--gris-100); font-size: 13px; vertical-align: middle; }
+tbody tr { transition: .15s; }
+tbody tr:hover { background: #f9fbfe; }
+.placa { font-weight: 700; color: var(--azul); letter-spacing: .5px; }
+.descripcion { max-width: 300px; line-height: 1.4; }
+.fecha { white-space: nowrap; color: var(--gris-600); }
+.estado { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 20px; font-size: 10px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+.estado::before { content: ""; width: 6px; height: 6px; border-radius: 50%; }
+.estado-tramitado { background: var(--verde-claro); color: #117a4c; }
+.estado-tramitado::before { background: var(--verde); }
+.estado-pendiente { background: var(--rojo-claro); color: #b02a37; }
+.estado-pendiente::before { background: var(--rojo); }
+.estado-otro { background: var(--azul-claro); color: var(--azul); }
+.estado-otro::before { background: var(--azul-2); }
+.observacion-cell { min-width: 260px; }
+.observacion-input { width: 100%; min-height: 60px; resize: vertical; border: 1px solid var(--gris-300); border-radius: 7px; padding: 8px 10px; font-family: inherit; font-size: 12px; outline: none; transition: .2s; }
+.observacion-input:focus { border-color: var(--azul-2); box-shadow: 0 0 0 3px rgba(36,91,155,.08); }
+.action-cell { text-align: center; white-space: nowrap; }
+.loading { padding: 55px 20px; text-align: center; color: var(--gris-500); }
+.spinner { width: 30px; height: 30px; border: 3px solid var(--gris-200); border-top-color: var(--azul); border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty { padding: 55px 20px; text-align: center; color: var(--gris-500); }
+.empty-icon { font-size: 38px; margin-bottom: 10px; }
+.error-box { margin: 20px; padding: 18px; border-radius: 8px; background: var(--rojo-claro); color: #b02a37; font-size: 13px; line-height: 1.5; }
+.error-box strong { display: block; margin-bottom: 5px; }
+.notifications { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+.notification { min-width: 300px; max-width: 420px; background: white; border-radius: 10px; padding: 14px 16px; box-shadow: 0 12px 30px rgba(0,0,0,.15); border-left: 4px solid var(--verde); display: flex; align-items: flex-start; gap: 10px; animation: notificationIn .25s ease; }
+.notification.error { border-left-color: var(--rojo); }
+.notification-icon { font-size: 18px; }
+.notification-content { flex: 1; }
+.notification-title { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+.notification-message { font-size: 12px; color: var(--gris-500); }
+@keyframes notificationIn { from { transform: translateX(30px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.footer { text-align: center; padding: 22px; color: var(--gris-500); font-size: 12px; }
+@media (max-width: 1100px) { .stats { grid-template-columns: repeat(2, 1fr); } .filters-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 768px) { .topbar { padding: 15px; } .topbar-inner { align-items: flex-start; } .topbar-status { display: none; } .brand-text h1 { font-size: 17px; } .brand-text p { font-size: 11px; } .main { padding: 15px; } .page-title h2 { font-size: 21px; } .stats { grid-template-columns: repeat(2, 1fr); gap: 10px; } .stat-card { padding: 14px; } .stat-icon { width: 40px; height: 40px; font-size: 18px; } .stat-number { font-size: 21px; } .filters-grid { grid-template-columns: 1fr; } .filter-actions { flex-direction: column; } .filter-actions .btn { width: 100%; } .table-toolbar { align-items: flex-start; flex-direction: column; } .table-actions { width: 100%; } .table-actions .btn { flex: 1; } }
+@media (max-width: 480px) { .stats { grid-template-columns: 1fr; } .brand-icon { width: 44px; height: 44px; font-size: 22px; } .panel-body { padding: 15px; } .panel-header { padding: 14px 15px; } }
 </style>
-
 </head>
-
-
 <body>
-
-
 <div class="app">
-
-
-<!-- =========================================================
-     ENCABEZADO
-========================================================= -->
-
 <header class="topbar">
-
     <div class="topbar-inner">
-
         <div class="brand">
-
-            <div class="brand-icon">
-                📋
-            </div>
-
+            <div class="brand-icon">📋</div>
             <div class="brand-text">
-
-                <h1>
-                    Gestión y Consulta de Trámites
-                </h1>
-
-                <p>
-                    Sistema de consulta, seguimiento y generación de reportes
-                </p>
-
+                <h1>Gestión y Consulta de Trámites</h1>
+                <p>Sistema de consulta, seguimiento y generación de reportes</p>
             </div>
-
         </div>
-
-
         <div class="topbar-status">
-
             <span class="status-dot"></span>
-
-            <span id="estadoConexion">
-                Conectando...
-            </span>
-
+            <span id="estadoConexion">Conectando...</span>
         </div>
-
     </div>
-
 </header>
-
-
-<!-- =========================================================
-     CONTENIDO
-========================================================= -->
-
 <main class="main">
-
-
     <div class="page-title">
-
-        <h2>
-            Consulta de trámites
-        </h2>
-
-        <p>
-            Consulte los registros, aplique filtros y actualice las observaciones.
-        </p>
-
+        <h2>Consulta de trámites</h2>
+        <p>Consulte los registros, aplique filtros y actualice las observaciones.</p>
     </div>
-
-
-    <!-- =====================================================
-         ESTADÍSTICAS
-    ====================================================== -->
-
     <section class="stats">
-
         <div class="stat-card stat-total">
-
-            <div class="stat-icon">
-                📊
-            </div>
-
-            <div>
-
-                <div class="stat-label">
-                    Total registros
-                </div>
-
-                <div
-                    class="stat-number"
-                    id="totalRegistros"
-                >
-                    0
-                </div>
-
-            </div>
-
+            <div class="stat-icon">📊</div>
+            <div><div class="stat-label">Total registros</div><div class="stat-number" id="totalRegistros">0</div></div>
         </div>
-
-
         <div class="stat-card stat-ok">
-
-            <div class="stat-icon">
-                ✓
-            </div>
-
-            <div>
-
-                <div class="stat-label">
-                    Tramitados
-                </div>
-
-                <div
-                    class="stat-number"
-                    id="totalTramitados"
-                >
-                    0
-                </div>
-
-            </div>
-
+            <div class="stat-icon">✓</div>
+            <div><div class="stat-label">Tramitados</div><div class="stat-number" id="totalTramitados">0</div></div>
         </div>
-
-
         <div class="stat-card stat-pending">
-
-            <div class="stat-icon">
-                ⏳
-            </div>
-
-            <div>
-
-                <div class="stat-label">
-                    Pendientes
-                </div>
-
-                <div
-                    class="stat-number"
-                    id="totalPendientes"
-                >
-                    0
-                </div>
-
-            </div>
-
+            <div class="stat-icon">⏳</div>
+            <div><div class="stat-label">Pendientes</div><div class="stat-number" id="totalPendientes">0</div></div>
         </div>
-
-
         <div class="stat-card stat-other">
-
-            <div class="stat-icon">
-                !
-            </div>
-
-            <div>
-
-                <div class="stat-label">
-                    Otros estados
-                </div>
-
-                <div
-                    class="stat-number"
-                    id="totalOtros"
-                >
-                    0
-                </div>
-
-            </div>
-
+            <div class="stat-icon">!</div>
+            <div><div class="stat-label">Otros estados</div><div class="stat-number" id="totalOtros">0</div></div>
         </div>
-
     </section>
-
-
-    <!-- =====================================================
-         FILTROS
-    ====================================================== -->
-
     <section class="panel">
-
         <div class="panel-header">
-
             <div class="panel-title">
-
-                <div class="panel-title-icon">
-                    🔎
-                </div>
-
+                <div class="panel-title-icon">🔎</div>
                 Filtros de búsqueda
-
             </div>
-
         </div>
-
-
         <div class="panel-body">
-
-
             <div class="filters-grid">
-
-
-                <!-- 1. PLACA -->
-
                 <div class="field">
-
-                    <label for="filtroPlaca">
-                        PLACA
-                    </label>
-
-                    <input
-                        type="text"
-                        id="filtroPlaca"
-                        placeholder="Ingrese la placa"
-                        autocomplete="off"
-                    >
-
+                    <label for="filtroPlaca">PLACA</label>
+                    <input type="text" id="filtroPlaca" placeholder="Ingrese la placa" autocomplete="off">
                 </div>
-
-
-                <!-- 2. DESCRIPCIÓN -->
-
                 <div class="field">
-
-                    <label for="filtroDescripcion">
-                        DESCRIPCIÓN DEL TRÁMITE
-                    </label>
-
-                    <input
-                        type="text"
-                        id="filtroDescripcion"
-                        placeholder="Descripción"
-                        autocomplete="off"
-                    >
-
+                    <label for="filtroDescripcion">DESCRIPCIÓN DEL TRÁMITE</label>
+                    <input type="text" id="filtroDescripcion" placeholder="Descripción" autocomplete="off">
                 </div>
-
-
-                <!-- 3. OBSERVACIÓN -->
-
                 <div class="field">
-
-                    <label for="filtroObservacion">
-                        OBSERVACIÓN
-                    </label>
-
-                    <input
-                        type="text"
-                        id="filtroObservacion"
-                        placeholder="Buscar observación"
-                        autocomplete="off"
-                    >
-
+                    <label for="filtroObservacion">OBSERVACIÓN</label>
+                    <input type="text" id="filtroObservacion" placeholder="Buscar observación" autocomplete="off">
                 </div>
-
-
-                <!-- 4. FECHA DESDE -->
-
                 <div class="field">
-
-                    <label for="fechaDesde">
-                        FECHA DESDE
-                    </label>
-
-                    <input
-                        type="date"
-                        id="fechaDesde"
-                    >
-
+                    <label for="fechaDesde">FECHA DESDE</label>
+                    <input type="date" id="fechaDesde">
                 </div>
-
-
-                <!-- 5. FECHA HASTA -->
-
                 <div class="field">
-
-                    <label for="fechaHasta">
-                        FECHA HASTA
-                    </label>
-
-                    <input
-                        type="date"
-                        id="fechaHasta"
-                    >
-
+                    <label for="fechaHasta">FECHA HASTA</label>
+                    <input type="date" id="fechaHasta">
                 </div>
-
-
             </div>
-
-
             <div class="filter-actions">
-
-
-                <button
-                    type="button"
-                    class="btn btn-secondary"
-                    id="btnLimpiar"
-                >
-                    🧹 Limpiar
-                </button>
-
-
-                <button
-                    type="button"
-                    class="btn btn-success"
-                    id="btnExcel"
-                >
-                    📊 Exportar Excel
-                </button>
-
-
-                <button
-                    type="button"
-                    class="btn btn-danger"
-                    id="btnPDF"
-                >
-                    📄 Generar PDF
-                </button>
-
-
+                <button type="button" class="btn btn-secondary" id="btnLimpiar">🧹 Limpiar</button>
+                <button type="button" class="btn btn-success" id="btnExcel">📊 Exportar Excel</button>
+                <button type="button" class="btn btn-danger" id="btnPDF">📄 Generar PDF</button>
             </div>
-
-
         </div>
-
     </section>
-
-
-    <!-- =====================================================
-         TABLA
-    ====================================================== -->
-
     <section class="panel table-panel">
-
-
         <div class="table-toolbar">
-
-
             <div class="table-title">
-
-                <h3>
-                    Listado de trámites
-                </h3>
-
-                <p id="textoResultados">
-                    Cargando registros...
-                </p>
-
+                <h3>Listado de trámites</h3>
+                <p id="textoResultados">Cargando registros...</p>
             </div>
-
-
             <div class="table-actions">
-
-                <button
-                    type="button"
-                    class="btn btn-secondary btn-small"
-                    id="btnActualizar"
-                >
-                    🔄 Actualizar
-                </button>
-
+                <button type="button" class="btn btn-secondary btn-small" id="btnActualizar">🔄 Actualizar</button>
             </div>
-
-
         </div>
-
-
         <div class="table-wrapper">
-
-
             <table id="tablaTramites">
-
-
                 <thead>
-
                     <tr>
-
-                        <th>
-                            Placa
-                        </th>
-
-                        <th>
-                            Descripción
-                        </th>
-
-                        <th>
-                            Fecha
-                        </th>
-
-                        <th>
-                            Estado
-                        </th>
-
-                        <th>
-                            Observación
-                        </th>
-
-                        <th>
-                            Acción
-                        </th>
-
+                        <th>Placa</th>
+                        <th>Descripción</th>
+                        <th>Fecha</th>
+                        <th>Estado</th>
+                        <th>Observación</th>
+                        <th>Acción</th>
                     </tr>
-
                 </thead>
-
-
                 <tbody id="cuerpoTabla">
-
                     <tr>
-
-                        <td
-                            colspan="6"
-                            class="loading"
-                        >
-
+                        <td colspan="6" class="loading">
                             <div class="spinner"></div>
-
-                            Cargando información desde Google Sheets...
-
+                            Cargando información...
                         </td>
-
                     </tr>
-
                 </tbody>
-
-
             </table>
-
-
         </div>
-
     </section>
-
-
 </main>
-
-
-<!-- =========================================================
-     PIE
-========================================================= -->
-
-<footer class="footer">
-
-    Sistema de Gestión y Consulta de Trámites © 2026
-
-</footer>
-
-
+<footer class="footer">Sistema de Gestión y Consulta de Trámites © 2026</footer>
 </div>
-
-
-<!-- =========================================================
-     NOTIFICACIONES
-========================================================= -->
-
-<div
-    class="notifications"
-    id="notifications"
-></div>
-
+<div class="notifications" id="notifications"></div>
 
 <!-- =========================================================
-     JAVASCRIPT
+     JAVASCRIPT (ADAPTADO PARA FETCH / GITHUB PAGES)
 ========================================================= -->
-
 <script>
-
-/* =========================================================
-   VARIABLES
-========================================================= */
+// URL de tu implementación de Google Apps Script
+const API_URL = "https://script.google.com/macros/s/AKfycbxJVHJvEVhlb4uJ0uumcDeKZ6KpQG2iaNRnBmQ7zOZFVXxXO9DMMGu-rJ9koOJRkna9/exec";
 
 let datosOriginales = [];
-
 let datosFiltrados = [];
 
-
-/* =========================================================
-   INICIO
-========================================================= */
-
-document.addEventListener(
-    "DOMContentLoaded",
-    function() {
-
-        configurarEventos();
-
-        cargarDatos();
-
-    }
-);
-
-
-/* =========================================================
-   CONFIGURAR EVENTOS
-========================================================= */
+document.addEventListener("DOMContentLoaded", function() {
+    configurarEventos();
+    cargarDatos();
+});
 
 function configurarEventos() {
-
-    document
-        .getElementById("filtroPlaca")
-        .addEventListener(
-            "input",
-            aplicarFiltros
-        );
-
-
-    document
-        .getElementById("filtroDescripcion")
-        .addEventListener(
-            "input",
-            aplicarFiltros
-        );
-
-
-    document
-        .getElementById("filtroObservacion")
-        .addEventListener(
-            "input",
-            aplicarFiltros
-        );
-
-
-    document
-        .getElementById("fechaDesde")
-        .addEventListener(
-            "change",
-            aplicarFiltros
-        );
-
-
-    document
-        .getElementById("fechaHasta")
-        .addEventListener(
-            "change",
-            aplicarFiltros
-        );
-
-
-    document
-        .getElementById("btnLimpiar")
-        .addEventListener(
-            "click",
-            limpiarFiltros
-        );
-
-
-    document
-        .getElementById("btnActualizar")
-        .addEventListener(
-            "click",
-            cargarDatos
-        );
-
-
-    document
-        .getElementById("btnExcel")
-        .addEventListener(
-            "click",
-            exportarExcel
-        );
-
-
-    document
-        .getElementById("btnPDF")
-        .addEventListener(
-            "click",
-            generarPDF
-        );
-
+    document.getElementById("filtroPlaca").addEventListener("input", aplicarFiltros);
+    document.getElementById("filtroDescripcion").addEventListener("input", aplicarFiltros);
+    document.getElementById("filtroObservacion").addEventListener("input", aplicarFiltros);
+    document.getElementById("fechaDesde").addEventListener("change", aplicarFiltros);
+    document.getElementById("fechaHasta").addEventListener("change", aplicarFiltros);
+    document.getElementById("btnLimpiar").addEventListener("click", limpiarFiltros);
+    document.getElementById("btnActualizar").addEventListener("click", cargarDatos);
+    document.getElementById("btnExcel").addEventListener("click", exportarExcel);
+    document.getElementById("btnPDF").addEventListener("click", generarPDF);
 }
-
-
-/* =========================================================
-   CARGAR DATOS
-========================================================= */
 
 function cargarDatos() {
-
     mostrarCargando();
+    const estadoConexion = document.getElementById("estadoConexion");
+    estadoConexion.textContent = "Consultando...";
 
-    const estadoConexion =
-        document.getElementById(
-            "estadoConexion"
-        );
-
-
-    if (
-        typeof google === "undefined" ||
-        !google.script ||
-        !google.script.run
-    ) {
-
-        estadoConexion.textContent =
-            "Sin conexión";
-
-        mostrarError({
-
-            message:
-                "Google Apps Script no está disponible. " +
-                "Abra esta aplicación desde la implementación " +
-                "de Aplicación web de Google Apps Script."
-
+    // Usamos fetch en lugar de google.script.run
+    fetch(API_URL)
+        .then(response => {
+            if (!response.ok) throw new Error("Error en la red: " + response.statusText);
+            return response.json();
+        })
+        .then(datos => {
+            console.log("Datos recibidos:", datos);
+            estadoConexion.textContent = "Sistema conectado";
+            procesarDatos(datos);
+        })
+        .catch(error => {
+            console.error("ERROR FETCH:", error);
+            estadoConexion.textContent = "Error de conexión";
+            mostrarError({ message: "No se pudieron cargar los datos. Verifique la conexión o el enlace de la API." });
         });
-
-        return;
-
-    }
-
-
-    estadoConexion.textContent =
-        "Consultando...";
-
-
-    google.script.run
-
-        .withSuccessHandler(
-            function(datos) {
-
-                console.log(
-                    "Datos recibidos:",
-                    datos
-                );
-
-
-                estadoConexion.textContent =
-                    "Sistema conectado";
-
-
-                procesarDatos(
-                    datos
-                );
-
-            }
-        )
-
-        .withFailureHandler(
-            function(error) {
-
-                console.error(
-                    "ERROR GOOGLE APPS SCRIPT:",
-                    error
-                );
-
-
-                estadoConexion.textContent =
-                    "Error de conexión";
-
-
-                mostrarError(
-                    error
-                );
-
-            }
-        )
-
-        .obtenerTramites();
-
 }
-
-
-/* =========================================================
-   PROCESAR DATOS
-========================================================= */
 
 function procesarDatos(datos) {
-
-    if (
-        !Array.isArray(datos)
-    ) {
-
-        mostrarError({
-
-            message:
-                "Google Sheets no devolvió una lista válida de registros."
-
-        });
-
+    if (!Array.isArray(datos)) {
+        mostrarError({ message: "La API no devolvió una lista válida de registros." });
         return;
-
     }
-
-
-    datosOriginales =
-        datos;
-
-
-    datosFiltrados =
-        [...datos];
-
-
-    renderizarTabla(
-        datosFiltrados
-    );
-
-
-    actualizarContadores(
-        datosFiltrados
-    );
-
+    datosOriginales = datos;
+    datosFiltrados = [...datos];
+    renderizarTabla(datosFiltrados);
+    actualizarContadores(datosFiltrados);
 }
-
-
-/* =========================================================
-   MOSTRAR CARGANDO
-========================================================= */
 
 function mostrarCargando() {
-
-    document
-        .getElementById(
-            "cuerpoTabla"
-        )
-        .innerHTML = `
-
-            <tr>
-
-                <td
-                    colspan="6"
-                    class="loading"
-                >
-
-                    <div class="spinner"></div>
-
-                    Cargando información desde Google Sheets...
-
-                </td>
-
-            </tr>
-
-        `;
-
-
-    document
-        .getElementById(
-            "textoResultados"
-        )
-        .textContent =
-            "Cargando registros...";
-
+    document.getElementById("cuerpoTabla").innerHTML = `
+        <tr><td colspan="6" class="loading"><div class="spinner"></div>Cargando información...</td></tr>`;
+    document.getElementById("textoResultados").textContent = "Cargando registros...";
 }
-
-
-/* =========================================================
-   MOSTRAR ERROR
-========================================================= */
 
 function mostrarError(error) {
-
-    let mensaje =
-        "Error desconocido.";
-
-
-    if (
-        error &&
-        error.message
-    ) {
-
-        mensaje =
-            error.message;
-
-    }
-
-
-    document
-        .getElementById(
-            "cuerpoTabla"
-        )
-        .innerHTML = `
-
-            <tr>
-
-                <td
-                    colspan="6"
-                >
-
-                    <div class="error-box">
-
-                        <strong>
-                            ❌ Error al cargar los datos
-                        </strong>
-
-                        ${escapeHTML(
-                            mensaje
-                        )}
-
-                        <br><br>
-
-                        <small>
-                            Presione "Actualizar" para intentar nuevamente.
-                        </small>
-
-                    </div>
-
-                </td>
-
-            </tr>
-
-        `;
-
-
-    document
-        .getElementById(
-            "textoResultados"
-        )
-        .textContent =
-            "No fue posible cargar los registros.";
-
+    let mensaje = "Error desconocido.";
+    if (error && error.message) mensaje = error.message;
+    document.getElementById("cuerpoTabla").innerHTML = `
+        <tr><td colspan="6"><div class="error-box"><strong>❌ Error al cargar los datos</strong>${escapeHTML(mensaje)}<br><br><small>Presione "Actualizar" para intentar nuevamente.</small></div></td></tr>`;
+    document.getElementById("textoResultados").textContent = "No fue posible cargar los registros.";
 }
-
-
-/* =========================================================
-   FILTROS
-========================================================= */
 
 function aplicarFiltros() {
+    const placa = document.getElementById("filtroPlaca").value.toLowerCase().trim();
+    const descripcion = document.getElementById("filtroDescripcion").value.toLowerCase().trim();
+    const observacion = document.getElementById("filtroObservacion").value.toLowerCase().trim();
+    const desde = document.getElementById("fechaDesde").value;
+    const hasta = document.getElementById("fechaHasta").value;
+    const fechaDesde = desde ? convertirFechaLocal(desde) : null;
+    const fechaHasta = hasta ? convertirFechaLocal(hasta) : null;
+    if (fechaHasta) fechaHasta.setHours(23, 59, 59, 999);
 
-    const placa =
-        document
-            .getElementById(
-                "filtroPlaca"
-            )
-            .value
-            .toLowerCase()
-            .trim();
-
-
-    const descripcion =
-        document
-            .getElementById(
-                "filtroDescripcion"
-            )
-            .value
-            .toLowerCase()
-            .trim();
-
-
-    const observacion =
-        document
-            .getElementById(
-                "filtroObservacion"
-            )
-            .value
-            .toLowerCase()
-            .trim();
-
-
-    const desde =
-        document
-            .getElementById(
-                "fechaDesde"
-            )
-            .value;
-
-
-    const hasta =
-        document
-            .getElementById(
-                "fechaHasta"
-            )
-            .value;
-
-
-    const fechaDesde =
-        desde
-            ? convertirFechaLocal(
-                desde
-            )
-            : null;
-
-
-    const fechaHasta =
-        hasta
-            ? convertirFechaLocal(
-                hasta
-            )
-            : null;
-
-
-    if (fechaHasta) {
-
-        fechaHasta.setHours(
-            23,
-            59,
-            59,
-            999
-        );
-
-    }
-
-
-    datosFiltrados =
-        datosOriginales.filter(
-            function(tramite) {
-
-                const valorPlaca =
-                    String(
-                        tramite.placa ||
-                        ""
-                    )
-                    .toLowerCase();
-
-
-                const valorDescripcion =
-                    String(
-                        tramite.descripcion ||
-                        ""
-                    )
-                    .toLowerCase();
-
-
-                const valorObservacion =
-                    String(
-                        tramite.observacion ||
-                        ""
-                    )
-                    .toLowerCase();
-
-
-                const coincidePlaca =
-                    !placa ||
-                    valorPlaca.includes(
-                        placa
-                    );
-
-
-                const coincideDescripcion =
-                    !descripcion ||
-                    valorDescripcion.includes(
-                        descripcion
-                    );
-
-
-                const coincideObservacion =
-                    !observacion ||
-                    valorObservacion.includes(
-                        observacion
-                    );
-
-
-                const fecha =
-                    convertirFechaLocal(
-                        tramite.fecha
-                    );
-
-
-                let coincideDesde =
-                    true;
-
-
-                let coincideHasta =
-                    true;
-
-
-                if (fechaDesde) {
-
-                    coincideDesde =
-                        fecha &&
-                        fecha >=
-                        fechaDesde;
-
-                }
-
-
-                if (fechaHasta) {
-
-                    coincideHasta =
-                        fecha &&
-                        fecha <=
-                        fechaHasta;
-
-                }
-
-
-                return (
-                    coincidePlaca &&
-                    coincideDescripcion &&
-                    coincideObservacion &&
-                    coincideDesde &&
-                    coincideHasta
-                );
-
-            }
-        );
-
-
-    renderizarTabla(
-        datosFiltrados
-    );
-
-
-    actualizarContadores(
-        datosFiltrados
-    );
-
+    datosFiltrados = datosOriginales.filter(function(tramite) {
+        const valorPlaca = String(tramite.placa || "").toLowerCase();
+        const valorDescripcion = String(tramite.descripcion || "").toLowerCase();
+        const valorObservacion = String(tramite.observacion || "").toLowerCase();
+        const coincidePlaca = !placa || valorPlaca.includes(placa);
+        const coincideDescripcion = !descripcion || valorDescripcion.includes(descripcion);
+        const coincideObservacion = !observacion || valorObservacion.includes(observacion);
+        const fecha = convertirFechaLocal(tramite.fecha);
+        let coincideDesde = true;
+        let coincideHasta = true;
+        if (fechaDesde) coincideDesde = fecha && fecha >= fechaDesde;
+        if (fechaHasta) coincideHasta = fecha && fecha <= fechaHasta;
+        return (coincidePlaca && coincideDescripcion && coincideObservacion && coincideDesde && coincideHasta);
+    });
+    renderizarTabla(datosFiltrados);
+    actualizarContadores(datosFiltrados);
 }
-
-
-/* =========================================================
-   LIMPIAR FILTROS
-========================================================= */
 
 function limpiarFiltros() {
-
-    document.getElementById(
-        "filtroPlaca"
-    ).value = "";
-
-
-    document.getElementById(
-        "filtroDescripcion"
-    ).value = "";
-
-
-    document.getElementById(
-        "filtroObservacion"
-    ).value = "";
-
-
-    document.getElementById(
-        "fechaDesde"
-    ).value = "";
-
-
-    document.getElementById(
-        "fechaHasta"
-    ).value = "";
-
-
-    datosFiltrados =
-        [...datosOriginales];
-
-
-    renderizarTabla(
-        datosFiltrados
-    );
-
-
-    actualizarContadores(
-        datosFiltrados
-    );
-
+    document.getElementById("filtroPlaca").value = "";
+    document.getElementById("filtroDescripcion").value = "";
+    document.getElementById("filtroObservacion").value = "";
+    document.getElementById("fechaDesde").value = "";
+    document.getElementById("fechaHasta").value = "";
+    datosFiltrados = [...datosOriginales];
+    renderizarTabla(datosFiltrados);
+    actualizarContadores(datosFiltrados);
 }
-
-
-/* =========================================================
-   CONVERTIR FECHA
-========================================================= */
 
 function convertirFechaLocal(valor) {
-
-    if (!valor) {
-
-        return null;
-
-    }
-
-
-    if (valor instanceof Date) {
-
-        const fecha =
-            new Date(
-                valor.getFullYear(),
-                valor.getMonth(),
-                valor.getDate()
-            );
-
-
-        return fecha;
-
-    }
-
-
-    const texto =
-        String(
-            valor
-        )
-        .trim();
-
-
-    let partes =
-        texto.match(
-            /^(\d{4})-(\d{1,2})-(\d{1,2})/
-        );
-
-
-    if (partes) {
-
-        return new Date(
-
-            Number(
-                partes[1]
-            ),
-
-            Number(
-                partes[2]
-            ) - 1,
-
-            Number(
-                partes[3]
-            )
-
-        );
-
-    }
-
-
-    partes =
-        texto.match(
-            /^(\d{1,2})\/(\d{1,2})\/(\d{4})/
-        );
-
-
-    if (partes) {
-
-        return new Date(
-
-            Number(
-                partes[3]
-            ),
-
-            Number(
-                partes[2]
-            ) - 1,
-
-            Number(
-                partes[1]
-            )
-
-        );
-
-    }
-
-
-    const fecha =
-        new Date(
-            texto
-        );
-
-
-    if (
-        isNaN(
-            fecha.getTime()
-        )
-    ) {
-
-        return null;
-
-    }
-
-
-    return new Date(
-
-        fecha.getFullYear(),
-
-        fecha.getMonth(),
-
-        fecha.getDate()
-
-    );
-
+    if (!valor) return null;
+    if (valor instanceof Date) return new Date(valor.getFullYear(), valor.getMonth(), valor.getDate());
+    const texto = String(valor).trim();
+    let partes = texto.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (partes) return new Date(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3]));
+    partes = texto.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (partes) return new Date(Number(partes[3]), Number(partes[2]) - 1, Number(partes[1]));
+    const fecha = new Date(texto);
+    if (isNaN(fecha.getTime())) return null;
+    return new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
 }
-
-
-/* =========================================================
-   FORMATEAR FECHA
-========================================================= */
 
 function formatearFecha(fecha) {
-
-    const d =
-        convertirFechaLocal(
-            fecha
-        );
-
-
-    if (!d) {
-
-        return "-";
-
-    }
-
-
-    return (
-
-        String(
-            d.getDate()
-        )
-        .padStart(
-            2,
-            "0"
-        )
-
-        +
-
-        "/"
-
-        +
-
-        String(
-            d.getMonth() + 1
-        )
-        .padStart(
-            2,
-            "0"
-        )
-
-        +
-
-        "/"
-
-        +
-
-        d.getFullYear()
-
-    );
-
+    const d = convertirFechaLocal(fecha);
+    if (!d) return "-";
+    return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
 }
-
-
-/* =========================================================
-   RENDERIZAR TABLA
-========================================================= */
 
 function renderizarTabla(datos) {
-
-    const tbody =
-        document.getElementById(
-            "cuerpoTabla"
-        );
-
-
-    document.getElementById(
-        "textoResultados"
-    ).textContent =
-
-        `${datos.length} registro${
-            datos.length === 1
-                ? ""
-                : "s"
-        } encontrado${
-            datos.length === 1
-                ? ""
-                : "s"
-        }`;
-
-
-    if (
-        !datos ||
-        datos.length === 0
-    ) {
-
-        tbody.innerHTML = `
-
-            <tr>
-
-                <td
-                    colspan="6"
-                    class="empty"
-                >
-
-                    <div class="empty-icon">
-                        🔎
-                    </div>
-
-                    <strong>
-                        No se encontraron registros
-                    </strong>
-
-                    <br>
-
-                    <span>
-                        Intente modificar los filtros de búsqueda.
-                    </span>
-
-                </td>
-
-            </tr>
-
-        `;
-
-
+    const tbody = document.getElementById("cuerpoTabla");
+    document.getElementById("textoResultados").textContent = `${datos.length} registro${datos.length === 1 ? "" : "s"} encontrado${datos.length === 1 ? "" : "s"}`;
+    if (!datos || datos.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty"><div class="empty-icon">🔎</div><strong>No se encontraron registros</strong><br><span>Intente modificar los filtros de búsqueda.</span></td></tr>`;
         return;
-
     }
-
-
-    tbody.innerHTML =
-        datos.map(
-            function(tramite) {
-
-                const estado =
-                    tramite.estado ||
-                    "Sin estado";
-
-
-                const claseEstado =
-                    obtenerClaseEstado(
-                        estado
-                    );
-
-
-                return `
-
-                    <tr
-                        data-fila="${Number(
-                            tramite._fila
-                        )}"
-                    >
-
-                        <td>
-
-                            <span class="placa">
-
-                                ${escapeHTML(
-                                    tramite.placa || ""
-                                )}
-
-                            </span>
-
-                        </td>
-
-
-                        <td>
-
-                            <div class="descripcion">
-
-                                ${escapeHTML(
-                                    tramite.descripcion || ""
-                                )}
-
-                            </div>
-
-                        </td>
-
-
-                        <td>
-
-                            <span class="fecha">
-
-                                ${formatearFecha(
-                                    tramite.fecha
-                                )}
-
-                            </span>
-
-                        </td>
-
-
-                        <td>
-
-                            <span
-                                class="estado ${claseEstado}"
-                            >
-
-                                ${escapeHTML(
-                                    estado
-                                )}
-
-                            </span>
-
-                        </td>
-
-
-                        <td
-                            class="observacion-cell"
-                        >
-
-                            <textarea
-                                class="observacion-input"
-                                id="obs-${Number(
-                                    tramite._fila
-                                )}"
-                                placeholder="Escriba una observación..."
-                            >${escapeHTML(
-                                tramite.observacion || ""
-                            )}</textarea>
-
-                        </td>
-
-
-                        <td
-                            class="action-cell"
-                        >
-
-                            <button
-                                type="button"
-                                class="btn btn-success btn-small"
-                                onclick="guardarObservacion(${Number(
-                                    tramite._fila
-                                )})"
-                            >
-
-                                💾 Guardar
-
-                            </button>
-
-                        </td>
-
-                    </tr>
-
-                `;
-
-            }
-        )
-        .join("");
-
+    tbody.innerHTML = datos.map(function(tramite) {
+        const estado = tramite.estado || "Sin estado";
+        const claseEstado = obtenerClaseEstado(estado);
+        return `
+            <tr data-fila="${Number(tramite._fila)}">
+                <td><span class="placa">${escapeHTML(tramite.placa || "")}</span></td>
+                <td><div class="descripcion">${escapeHTML(tramite.descripcion || "")}</div></td>
+                <td><span class="fecha">${formatearFecha(tramite.fecha)}</span></td>
+                <td><span class="estado ${claseEstado}">${escapeHTML(estado)}</span></td>
+                <td class="observacion-cell">
+                    <textarea class="observacion-input" id="obs-${Number(tramite._fila)}" placeholder="Escriba una observación...">${escapeHTML(tramite.observacion || "")}</textarea>
+                </td>
+                <td class="action-cell">
+                    <button type="button" class="btn btn-success btn-small" onclick="guardarObservacion(${Number(tramite._fila)})">💾 Guardar</button>
+                </td>
+            </tr>`;
+    }).join("");
 }
-
-
-/* =========================================================
-   CLASE ESTADO
-========================================================= */
 
 function obtenerClaseEstado(estado) {
-
-    if (!estado) {
-
-        return "estado-otro";
-
-    }
-
-
-    const e =
-        String(
-            estado
-        )
-        .toLowerCase();
-
-
-    if (
-
-        e.includes(
-            "tramitad"
-        ) ||
-
-        e.includes(
-            "completad"
-        ) ||
-
-        e.includes(
-            "finalizad"
-        )
-
-    ) {
-
-        return "estado-tramitado";
-
-    }
-
-
-    if (
-        e.includes(
-            "pendient"
-        )
-    ) {
-
-        return "estado-pendiente";
-
-    }
-
-
+    if (!estado) return "estado-otro";
+    const e = String(estado).toLowerCase();
+    if (e.includes("tramitad") || e.includes("completad") || e.includes("finalizad")) return "estado-tramitado";
+    if (e.includes("pendient")) return "estado-pendiente";
     return "estado-otro";
-
 }
-
-
-/* =========================================================
-   CONTADORES
-========================================================= */
 
 function actualizarContadores(datos) {
-
-    let tramitados =
-        0;
-
-    let pendientes =
-        0;
-
-    let otros =
-        0;
-
-
-    datos.forEach(
-        function(tramite) {
-
-            const estado =
-                String(
-                    tramite.estado ||
-                    ""
-                )
-                .toLowerCase();
-
-
-            if (
-
-                estado.includes(
-                    "tramitad"
-                ) ||
-
-                estado.includes(
-                    "completad"
-                ) ||
-
-                estado.includes(
-                    "finalizad"
-                )
-
-            ) {
-
-                tramitados++;
-
-            }
-
-            else if (
-
-                estado.includes(
-                    "pendient"
-                )
-
-            ) {
-
-                pendientes++;
-
-            }
-
-            else {
-
-                otros++;
-
-            }
-
-        }
-    );
-
-
-    document.getElementById(
-        "totalRegistros"
-    ).textContent =
-        datos.length;
-
-
-    document.getElementById(
-        "totalTramitados"
-    ).textContent =
-        tramitados;
-
-
-    document.getElementById(
-        "totalPendientes"
-    ).textContent =
-        pendientes;
-
-
-    document.getElementById(
-        "totalOtros"
-    ).textContent =
-        otros;
-
+    let tramitados = 0, pendientes = 0, otros = 0;
+    datos.forEach(function(tramite) {
+        const estado = String(tramite.estado || "").toLowerCase();
+        if (estado.includes("tramitad") || estado.includes("completad") || estado.includes("finalizad")) tramitados++;
+        else if (estado.includes("pendient")) pendientes++;
+        else otros++;
+    });
+    document.getElementById("totalRegistros").textContent = datos.length;
+    document.getElementById("totalTramitados").textContent = tramitados;
+    document.getElementById("totalPendientes").textContent = pendientes;
+    document.getElementById("totalOtros").textContent = otros;
 }
-
-
-/* =========================================================
-   GUARDAR OBSERVACIÓN
-========================================================= */
 
 function guardarObservacion(fila) {
-
-    const input =
-        document.getElementById(
-            "obs-" + fila
-        );
-
-
-    if (!input) {
-
-        return;
-
-    }
-
-
-    const filaHTML =
-        input.closest(
-            "tr"
-        );
-
-
-    const boton =
-        filaHTML
-            ? filaHTML.querySelector(
-                ".btn-success"
-            )
-            : null;
-
-
-    const nuevaObservacion =
-        input.value;
-
+    const input = document.getElementById("obs-" + fila);
+    if (!input) return;
+    const filaHTML = input.closest("tr");
+    const boton = filaHTML ? filaHTML.querySelector(".btn-success") : null;
+    const nuevaObservacion = input.value;
 
     if (boton) {
-
-        boton.disabled =
-            true;
-
-        boton.textContent =
-            "⏳ Guardando...";
-
+        boton.disabled = true;
+        boton.textContent = "⏳ Guardando...";
     }
 
+    // Payload para enviar al backend
+    const payload = {
+        action: "actualizarObservacion",
+        fila: fila,
+        observacion: nuevaObservacion
+    };
 
-    if (
-        typeof google === "undefined" ||
-        !google.script ||
-        !google.script.run
-    ) {
-
-        if (boton) {
-
-            boton.disabled =
-                false;
-
-            boton.textContent =
-                "💾 Guardar";
-
+    // Usamos POST con text/plain para evitar problemas de CORS preflight en Google Apps Script
+    fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+    })
+    .then(response => response.json())
+    .then(respuesta => {
+        if (respuesta && (respuesta.ok || respuesta.exito)) {
+            const registro = datosOriginales.find(item => Number(item._fila) === Number(fila));
+            if (registro) registro.observacion = nuevaObservacion;
+            const filtrado = datosFiltrados.find(item => Number(item._fila) === Number(fila));
+            if (filtrado) filtrado.observacion = nuevaObservacion;
+            mostrarNotificacion("Observación actualizada", respuesta.mensaje || "Guardado correctamente.", "exito");
+        } else {
+            mostrarNotificacion("No se pudo guardar", respuesta?.mensaje || "Error al actualizar.", "error");
         }
-
-
-        mostrarNotificacion(
-
-            "Error",
-
-            "Google Apps Script no está disponible.",
-
-            "error"
-
-        );
-
-
-        return;
-
-    }
-
-
-    google.script.run
-
-        .withSuccessHandler(
-            function(respuesta) {
-
-                if (
-                    respuesta &&
-                    (
-                        respuesta.ok ||
-                        respuesta.exito
-                    )
-                ) {
-
-                    const registro =
-                        datosOriginales.find(
-                            function(item) {
-
-                                return Number(
-                                    item._fila
-                                ) ===
-                                Number(
-                                    fila
-                                );
-
-                            }
-                        );
-
-
-                    if (registro) {
-
-                        registro.observacion =
-                            nuevaObservacion;
-
-                    }
-
-
-                    const filtrado =
-                        datosFiltrados.find(
-                            function(item) {
-
-                                return Number(
-                                    item._fila
-                                ) ===
-                                Number(
-                                    fila
-                                );
-
-                            }
-                        );
-
-
-                    if (filtrado) {
-
-                        filtrado.observacion =
-                            nuevaObservacion;
-
-                    }
-
-
-                    mostrarNotificacion(
-
-                        "Observación actualizada",
-
-                        respuesta.mensaje ||
-                        "La observación fue guardada correctamente.",
-
-                        "exito"
-
-                    );
-
-                }
-
-                else {
-
-                    mostrarNotificacion(
-
-                        "No se pudo guardar",
-
-                        respuesta &&
-                        respuesta.mensaje
-                            ? respuesta.mensaje
-                            : "No fue posible actualizar la observación.",
-
-                        "error"
-
-                    );
-
-                }
-
-
-                if (boton) {
-
-                    boton.disabled =
-                        false;
-
-                    boton.textContent =
-                        "💾 Guardar";
-
-                }
-
-            }
-        )
-
-        .withFailureHandler(
-            function(error) {
-
-                mostrarNotificacion(
-
-                    "Error",
-
-                    error &&
-                    error.message
-                        ? error.message
-                        : "Error al guardar la observación.",
-
-                    "error"
-
-                );
-
-
-                if (boton) {
-
-                    boton.disabled =
-                        false;
-
-                    boton.textContent =
-                        "💾 Guardar";
-
-                }
-
-            }
-        )
-
-        .actualizarObservacion(
-
-            fila,
-
-            nuevaObservacion
-
-        );
-
+    })
+    .catch(error => {
+        console.error(error);
+        mostrarNotificacion("Error", "Fallo de red al guardar la observación.", "error");
+    })
+    .finally(() => {
+        if (boton) {
+            boton.disabled = false;
+            boton.textContent = "💾 Guardar";
+        }
+    });
 }
-
-
-/* =========================================================
-   EXPORTAR EXCEL
-========================================================= */
 
 function exportarExcel() {
-
-    if (
-        !datosFiltrados ||
-        datosFiltrados.length === 0
-    ) {
-
-        mostrarNotificacion(
-
-            "Sin información",
-
-            "No existen registros para exportar.",
-
-            "error"
-
-        );
-
-
+    if (!datosFiltrados || datosFiltrados.length === 0) {
+        mostrarNotificacion("Sin información", "No existen registros para exportar.", "error");
         return;
-
     }
-
-
-    if (
-        typeof XLSX === "undefined"
-    ) {
-
-        mostrarNotificacion(
-
-            "Error",
-
-            "La biblioteca de Excel no está disponible.",
-
-            "error"
-
-        );
-
-
+    if (typeof XLSX === "undefined") {
+        mostrarNotificacion("Error", "La biblioteca de Excel no está disponible.", "error");
         return;
-
     }
-
-
-    const datosExcel =
-        datosFiltrados.map(
-            function(tramite) {
-
-                return {
-
-                    "Placa":
-                        tramite.placa || "",
-
-                    "Descripción trámite":
-                        tramite.descripcion || "",
-
-                    "Fecha":
-                        formatearFecha(
-                            tramite.fecha
-                        ),
-
-                    "Estado":
-                        tramite.estado || "",
-
-                    "Observación":
-                        tramite.observacion || ""
-
-                };
-
-            }
-        );
-
-
-    const hoja =
-        XLSX.utils.json_to_sheet(
-            datosExcel
-        );
-
-
-    hoja["!cols"] = [
-
-        {
-            wch: 16
-        },
-
-        {
-            wch: 42
-        },
-
-        {
-            wch: 14
-        },
-
-        {
-            wch: 18
-        },
-
-        {
-            wch: 55
-        }
-
-    ];
-
-
-    const libro =
-        XLSX.utils.book_new();
-
-
-    XLSX.utils.book_append_sheet(
-
-        libro,
-
-        hoja,
-
-        "Trámites"
-
-    );
-
-
-    const ahora =
-        new Date();
-
-
-    const nombre =
-
-        "tramites_" +
-
-        ahora.getFullYear() +
-
-        "_" +
-
-        String(
-            ahora.getMonth() + 1
-        ).padStart(
-            2,
-            "0"
-        ) +
-
-        "_" +
-
-        String(
-            ahora.getDate()
-        ).padStart(
-            2,
-            "0"
-        ) +
-
-        ".xlsx";
-
-
-    XLSX.writeFile(
-        libro,
-        nombre
-    );
-
-
-    mostrarNotificacion(
-
-        "Excel generado",
-
-        "El archivo fue descargado correctamente.",
-
-        "exito"
-
-    );
-
+    const datosExcel = datosFiltrados.map(function(tramite) {
+        return {
+            "Placa": tramite.placa || "",
+            "Descripción trámite": tramite.descripcion || "",
+            "Fecha": formatearFecha(tramite.fecha),
+            "Estado": tramite.estado || "",
+            "Observación": tramite.observacion || ""
+        };
+    });
+    const hoja = XLSX.utils.json_to_sheet(datosExcel);
+    hoja["!cols"] = [{ wch: 16 }, { wch: 42 }, { wch: 14 }, { wch: 18 }, { wch: 55 }];
+    const libro = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(libro, hoja, "Trámites");
+    const ahora = new Date();
+    const nombre = "tramites_" + ahora.getFullYear() + "_" + String(ahora.getMonth() + 1).padStart(2, "0") + "_" + String(ahora.getDate()).padStart(2, "0") + ".xlsx";
+    XLSX.writeFile(libro, nombre);
+    mostrarNotificacion("Excel generado", "El archivo fue descargado correctamente.", "exito");
 }
 
-
-/* =========================================================
-   GENERAR PDF
-   VERTICAL / CARTA
-========================================================= */
-
 function generarPDF() {
-
-    if (
-        !datosFiltrados ||
-        datosFiltrados.length === 0
-    ) {
-
-        mostrarNotificacion(
-
-            "Sin información",
-
-            "No existen registros para generar el PDF.",
-
-            "error"
-
-        );
-
+    if (!datosFiltrados || datosFiltrados.length === 0) {
+        mostrarNotificacion("Sin información", "No existen registros para generar el PDF.", "error");
         return;
-
     }
-
-
-    const fechaDesde =
-        document.getElementById(
-            "fechaDesde"
-        ).value;
-
-
-    const fechaHasta =
-        document.getElementById(
-            "fechaHasta"
-        ).value;
-
-
-    if (
-        !fechaDesde &&
-        !fechaHasta
-    ) {
-
-        mostrarNotificacion(
-
-            "Seleccione un rango de fechas",
-
-            "Para generar el reporte debe seleccionar al menos una fecha.",
-
-            "error"
-
-        );
-
+    const fechaDesde = document.getElementById("fechaDesde").value;
+    const fechaHasta = document.getElementById("fechaHasta").value;
+    if (!fechaDesde && !fechaHasta) {
+        mostrarNotificacion("Seleccione un rango de fechas", "Para generar el reporte debe seleccionar al menos una fecha.", "error");
         return;
-
     }
-
-
-    if (
-        fechaDesde &&
-        fechaHasta &&
-        fechaDesde > fechaHasta
-    ) {
-
-        mostrarNotificacion(
-
-            "Rango de fechas inválido",
-
-            "La fecha desde no puede ser posterior a la fecha hasta.",
-
-            "error"
-
-        );
-
+    if (fechaDesde && fechaHasta && fechaDesde > fechaHasta) {
+        mostrarNotificacion("Rango de fechas inválido", "La fecha desde no puede ser posterior a la fecha hasta.", "error");
         return;
-
     }
-
-
-    if (
-        typeof window.jspdf === "undefined"
-    ) {
-
-        mostrarNotificacion(
-
-            "Error",
-
-            "La biblioteca jsPDF no está disponible.",
-
-            "error"
-
-        );
-
+    if (typeof window.jspdf === "undefined" || typeof window.jspdf.jsPDF !== "function") {
+        mostrarNotificacion("Error", "La biblioteca jsPDF no está disponible.", "error");
         return;
-
     }
-
-
-    if (
-        typeof window.jspdf.jsPDF !== "function"
-    ) {
-
-        mostrarNotificacion(
-
-            "Error",
-
-            "No fue posible inicializar jsPDF.",
-
-            "error"
-
-        );
-
-        return;
-
-    }
-
-
-    const jsPDF =
-        window.jspdf.jsPDF;
-
-
-    const doc =
-        new jsPDF({
-
-            orientation:
-                "portrait",
-
-            unit:
-                "mm",
-
-            format:
-                "letter",
-
-            compress:
-                true
-
-        });
-
-
-    const ancho =
-        doc.internal.pageSize.getWidth();
-
-
-    const alto =
-        doc.internal.pageSize.getHeight();
-
-
-    const margenIzquierdo = 10;
-    const margenDerecho = 10;
-    const margenSuperior = 31;
-    const margenInferior = 30;
-
-
-    /* =====================================================
-       ENCABEZADO
-    ====================================================== */
+    const jsPDF = window.jspdf.jsPDF;
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "letter", compress: true });
+    const ancho = doc.internal.pageSize.getWidth();
+    const alto = doc.internal.pageSize.getHeight();
+    const margenIzquierdo = 10, margenDerecho = 10, margenSuperior = 31, margenInferior = 30;
 
     doc.setFillColor(23, 63, 115);
     doc.rect(0, 0, ancho, 21, "F");
-
     doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8);
-
-    doc.text(
-        "SECRETARÍA DE MOVILIDAD - LA CEJA, ANTIOQUIA",
-        margenIzquierdo,
-        8
-    );
-
+    doc.text("SECRETARÍA DE MOVILIDAD - LA CEJA, ANTIOQUIA", margenIzquierdo, 8);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(6.5);
-
-    doc.text(
-        "GESTIÓN Y CONSULTA DE TRÁMITES",
-        margenIzquierdo,
-        14
-    );
-
-    doc.text(
-        "Reporte de trámites registrados",
-        margenIzquierdo,
-        18
-    );
-
-
-    /* =====================================================
-       INFORMACIÓN DEL PERÍODO
-    ====================================================== */
+    doc.text("GESTIÓN Y CONSULTA DE TRÁMITES", margenIzquierdo, 14);
+    doc.text("Reporte de trámites registrados", margenIzquierdo, 18);
 
     doc.setTextColor(55, 65, 81);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
-
     let periodo = "Todos los registros";
-
-    if (fechaDesde && fechaHasta) {
-        periodo = formatearFecha(fechaDesde) + " al " + formatearFecha(fechaHasta);
-    } else if (fechaDesde) {
-        periodo = "Desde " + formatearFecha(fechaDesde);
-    } else if (fechaHasta) {
-        periodo = "Hasta " + formatearFecha(fechaHasta);
-    }
+    if (fechaDesde && fechaHasta) periodo = formatearFecha(fechaDesde) + " al " + formatearFecha(fechaHasta);
+    else if (fechaDesde) periodo = "Desde " + formatearFecha(fechaDesde);
+    else if (fechaHasta) periodo = "Hasta " + formatearFecha(fechaHasta);
 
     doc.setFont("helvetica", "bold");
     doc.text("Período:", margenIzquierdo, 27);
-
     doc.setFont("helvetica", "normal");
     doc.text(periodo, margenIzquierdo + 13, 27);
-
     doc.setFont("helvetica", "bold");
     doc.text("Total:", ancho - margenDerecho - 48, 27);
-
     doc.setFont("helvetica", "normal");
-    doc.text(
-        String(datosFiltrados.length),
-        ancho - margenDerecho,
-        27,
-        { align: "right" }
-    );
+    doc.text(String(datosFiltrados.length), ancho - margenDerecho, 27, { align: "right" });
 
-
-    /* =====================================================
-       PREPARAR FILAS
-    ====================================================== */
-
-    const filas =
-        datosFiltrados.map(
-            function(tramite) {
-
-                return [
-
-                    String(tramite.placa || ""),
-                    String(tramite.descripcion || ""),
-                    formatearFecha(tramite.fecha),
-                    String(tramite.estado || "Sin estado"),
-                    String(tramite.observacion || "")
-
-                ];
-
-            }
-        );
-
-
-    /* =====================================================
-       TABLA PDF
-    ====================================================== */
+    const filas = datosFiltrados.map(function(tramite) {
+        return [String(tramite.placa || ""), String(tramite.descripcion || ""), formatearFecha(tramite.fecha), String(tramite.estado || "Sin estado"), String(tramite.observacion || "")];
+    });
 
     doc.autoTable({
-
         startY: margenSuperior,
-
-        margin: {
-            top: margenSuperior,
-            right: margenDerecho,
-            bottom: margenInferior,
-            left: margenIzquierdo
-        },
-
-        head: [[
-            "PLACA",
-            "DESCRIPCIÓN DEL TRÁMITE",
-            "FECHA",
-            "ESTADO",
-            "OBSERVACIÓN"
-        ]],
-
+        margin: { top: margenSuperior, right: margenDerecho, bottom: margenInferior, left: margenIzquierdo },
+        head: [["PLACA", "DESCRIPCIÓN DEL TRÁMITE", "FECHA", "ESTADO", "OBSERVACIÓN"]],
         body: filas,
         theme: "grid",
-
-        styles: {
-            font: "helvetica",
-            fontSize: 7,
-            cellPadding: 2.3,
-            textColor: [55, 65, 81],
-            valign: "middle",
-            overflow: "linebreak",
-            lineWidth: 0.1,
-            lineColor: [210, 214, 220]
-        },
-
-        headStyles: {
-            fillColor: [23, 63, 115],
-            textColor: [255, 255, 255],
-            fontStyle: "bold",
-            fontSize: 6.5,
-            halign: "center",
-            valign: "middle",
-            cellPadding: 2.5
-        },
-
-        alternateRowStyles: {
-            fillColor: [248, 250, 252]
-        },
-
-        columnStyles: {
-            0: { cellWidth: 24, fontStyle: "bold", halign: "center" },
-            1: { cellWidth: 65 },
-            2: { cellWidth: 24, halign: "center" },
-            3: { cellWidth: 31, halign: "center" },
-            4: { cellWidth: 42 }
-        },
-
+        styles: { font: "helvetica", fontSize: 7, cellPadding: 2.3, textColor: [55, 65, 81], valign: "middle", overflow: "linebreak", lineWidth: 0.1, lineColor: [210, 214, 220] },
+        headStyles: { fillColor: [23, 63, 115], textColor: [255, 255, 255], fontStyle: "bold", fontSize: 6.5, halign: "center", valign: "middle", cellPadding: 2.5 },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        columnStyles: { 0: { cellWidth: 24, fontStyle: "bold", halign: "center" }, 1: { cellWidth: 65 }, 2: { cellWidth: 24, halign: "center" }, 3: { cellWidth: 31, halign: "center" }, 4: { cellWidth: 42 } },
         didParseCell: function(data) {
             if (data.section === "body" && data.column.index === 3) {
                 const valor = String(data.cell.raw || "").toLowerCase();
-
-                if (valor.includes("tramitad") || valor.includes("completad") || valor.includes("finalizad")) {
-                    data.cell.styles.textColor = [17, 122, 76];
-                } else if (valor.includes("pendient")) {
-                    data.cell.styles.textColor = [176, 42, 55];
-                } else {
-                    data.cell.styles.textColor = [23, 63, 115];
-                }
+                if (valor.includes("tramitad") || valor.includes("completad") || valor.includes("finalizad")) data.cell.styles.textColor = [17, 122, 76];
+                else if (valor.includes("pendient")) data.cell.styles.textColor = [176, 42, 55];
+                else data.cell.styles.textColor = [23, 63, 115];
             }
         },
-
         didDrawPage: function() {
             const pagina = doc.internal.getNumberOfPages();
-
             doc.setDrawColor(220, 224, 230);
             doc.setLineWidth(0.2);
             doc.line(margenIzquierdo, alto - 19, ancho - margenDerecho, alto - 19);
-
             doc.setFont("helvetica", "normal");
             doc.setFontSize(7);
             doc.setTextColor(23, 63, 115);
             doc.text("Sistema de Gestión y Consulta de Trámites", margenIzquierdo, alto - 11);
-
             doc.setFont("helvetica", "bold");
             doc.setTextColor(23, 63, 115);
             doc.text("Página " + pagina, ancho - margenDerecho, alto - 11, { align: "right" });
         }
-
     });
 
-
-    /* =====================================================
-       FIRMA AL FINAL DEL INFORME
-       Se ubica después de la tabla y evita superponerse
-       con el pie de página.
-    ====================================================== */
-
     const espacioFirma = 40;
-    let posicionFirma =
-        doc.lastAutoTable && doc.lastAutoTable.finalY
-            ? doc.lastAutoTable.finalY + 25
-            : margenSuperior + 25;
-
-    /*
-     * Si no hay espacio suficiente en la última página,
-     * se agrega una página exclusiva para la firma.
-     */
+    let posicionFirma = doc.lastAutoTable && doc.lastAutoTable.finalY ? doc.lastAutoTable.finalY + 25 : margenSuperior + 25;
     if (posicionFirma + espacioFirma > alto - 25) {
         doc.addPage();
         posicionFirma = 55;
-
         doc.setDrawColor(220, 224, 230);
         doc.setLineWidth(0.2);
         doc.line(margenIzquierdo, alto - 19, ancho - margenDerecho, alto - 19);
-
         doc.setFont("helvetica", "normal");
         doc.setFontSize(7);
         doc.setTextColor(23, 63, 115);
         doc.text("Sistema de Gestión y Consulta de Trámites", margenIzquierdo, alto - 11);
-
         doc.setFont("helvetica", "bold");
         doc.text("Página " + doc.internal.getNumberOfPages(), ancho - margenDerecho, alto - 11, { align: "right" });
     }
-
-    /*
-     * Bloque de Firma Profesional
-     */
     const anchoLineaFirma = 90;
     const centroFirma = ancho / 2;
-
-    // Línea de firma
     doc.setDrawColor(40, 40, 40);
     doc.setLineWidth(0.4);
-    doc.line(
-        centroFirma - anchoLineaFirma / 2,
-        posicionFirma,
-        centroFirma + anchoLineaFirma / 2,
-        posicionFirma
-    );
-
-    // Nombre del responsable
+    doc.line(centroFirma - anchoLineaFirma / 2, posicionFirma, centroFirma + anchoLineaFirma / 2, posicionFirma);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(10);
     doc.setTextColor(31, 41, 55);
-    doc.text(
-        "ARIEL AUGUSTO TOBÓN MEJIA",
-        centroFirma,
-        posicionFirma + 6,
-        { align: "center" }
-    );
-
-    // Cargo / Descripción
+    doc.text("ARIEL AUGUSTO TOBÓN MEJIA", centroFirma, posicionFirma + 6, { align: "center" });
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
     doc.setTextColor(100, 100, 100);
-    doc.text(
-        "Técnico Operativo Tramites",
-        centroFirma,
-        posicionFirma + 11,
-        { align: "center" }
-    );
-
-
-    /* =====================================================
-       NOMBRE DEL ARCHIVO
-    ====================================================== */
+    doc.text("Técnico Operativo Tramites", centroFirma, posicionFirma + 11, { align: "center" });
 
     const ahora = new Date();
-    const nombre =
-        "reporte_tramites_" +
-        ahora.getFullYear() +
-        "_" +
-        String(ahora.getMonth() + 1).padStart(2, "0") +
-        "_" +
-        String(ahora.getDate()).padStart(2, "0") +
-        ".pdf";
-
-
-    /* =====================================================
-       GUARDAR PDF
-    ====================================================== */
-
+    const nombre = "reporte_tramites_" + ahora.getFullYear() + "_" + String(ahora.getMonth() + 1).padStart(2, "0") + "_" + String(ahora.getDate()).padStart(2, "0") + ".pdf";
     doc.save(nombre);
-
-    mostrarNotificacion(
-        "PDF generado",
-        "El reporte vertical fue generado correctamente.",
-        "exito"
-    );
-
+    mostrarNotificacion("PDF generado", "El reporte vertical fue generado correctamente.", "exito");
 }
-
-
-/* =========================================================
-   ESCAPAR HTML
-========================================================= */
 
 function escapeHTML(valor) {
-
-    if (valor === null || valor === undefined) {
-        return "";
-    }
-
-    return String(valor)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-
+    if (valor === null || valor === undefined) return "";
+    return String(valor).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
 
-
-/* =========================================================
-   NOTIFICACIONES
-========================================================= */
-
 function mostrarNotificacion(titulo, mensaje, tipo) {
-
     const contenedor = document.getElementById("notifications");
     const elemento = document.createElement("div");
-
     elemento.className = "notification " + (tipo === "error" ? "error" : "");
-
     elemento.innerHTML = `
-        <div class="notification-icon">
-            ${tipo === "error" ? "❌" : "✅"}
-        </div>
+        <div class="notification-icon">${tipo === "error" ? "❌" : "✅"}</div>
         <div class="notification-content">
-            <div class="notification-title">
-                ${escapeHTML(titulo)}
-            </div>
-            <div class="notification-message">
-                ${escapeHTML(mensaje)}
-            </div>
-        </div>
-    `;
-
+            <div class="notification-title">${escapeHTML(titulo)}</div>
+            <div class="notification-message">${escapeHTML(mensaje)}</div>
+        </div>`;
     contenedor.appendChild(elemento);
-
     setTimeout(function() {
         elemento.style.opacity = "0";
         elemento.style.transform = "translateX(30px)";
         elemento.style.transition = ".25s";
-
-        setTimeout(function() {
-            elemento.remove();
-        }, 300);
+        setTimeout(function() { elemento.remove(); }, 300);
     }, 3500);
-
 }
-
 </script>
-
-
 </body>
-
 </html>
